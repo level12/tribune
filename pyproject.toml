@@ -14,6 +14,8 @@ authors = [
 requires-python = '>=3.12'
 dynamic = ['version']
 readme = 'readme.md'
+license = 'BSD-3-Clause'
+license-files = ['license.txt']
 classifiers = [
     'Development Status :: 4 - Beta',
     'Operating System :: OS Independent',
