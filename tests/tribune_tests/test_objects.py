@@ -278,6 +278,28 @@ class TestLabeledColumn:
 
 class TestOutput:
     @mock.patch('tribune_tests.reports.CarSheet.fetch_records', car_data)
+    def test_to_bytes_exports_the_whole_workbook(self):
+        workbook = Workbook()
+        report = CarSheet(workbook)
+        workbook.add_worksheet('Notes').write('A1', 'Inventory')
+
+        data = report.to_bytes()
+
+        assert isinstance(data, bytes)
+        book = openpyxl.load_workbook(BytesIO(data), data_only=True)
+        assert book['Car Info']['A1'].value == 'Cars'
+        assert book['Car Info']['B5'].value == 1998
+        assert book['Notes']['A1'].value == 'Inventory'
+
+    @mock.patch('tribune_tests.reports.CarSheet.fetch_records', car_data)
+    def test_to_bytes_rejects_a_closed_workbook(self):
+        report = CarSheet(Workbook(BytesIO()))
+        report.parent_book.close()
+
+        with pytest.raises(ValueError, match='closed'):
+            report.to_bytes()
+
+    @mock.patch('tribune_tests.reports.CarSheet.fetch_records', car_data)
     def generate_report(self, reportcls=CarSheet):
         wb = Workbook(BytesIO())
         ws = wb.add_worksheet(reportcls.sheet_name)
