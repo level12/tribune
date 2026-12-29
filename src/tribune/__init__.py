@@ -4,7 +4,7 @@ from decimal import Decimal
 import sys
 from types import FunctionType
 
-from blazeutils.spreadsheets import WriterX
+from blazeutils.spreadsheets import WriterX, xlsx_to_strio
 from xlsxwriter.format import Format
 
 from .utils import column_letter, deepcopy_tuple_except
@@ -419,6 +419,16 @@ class ReportSheet(WriterX, SheetSection):
 
         if kwargs.get('auto_render', True):
             self.render()
+
+    def to_bytes(self) -> bytes:
+        """Close the parent workbook and return all its sheets as XLSX bytes.
+
+        Call once after rendering all sheets. This redirects the workbook's output
+        to memory, replacing any filename or stream supplied to the workbook.
+        """
+        if self.parent_book.fileclosed:
+            raise ValueError('Cannot export a closed workbook')
+        return xlsx_to_strio(self.parent_book).getvalue()
 
     def colwidth(self, chars):
         return chars * 256

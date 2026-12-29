@@ -11,6 +11,23 @@ The library is currently beta quality. Its source and tests provide the most
 complete usage examples.
 
 
+## Export a report as XLSX bytes
+
+Given a `ReportSheet` subclass such as `CarSheet`, you can generate an attachment
+without choosing an output path.
+
+```python
+from xlsxwriter import Workbook
+
+report = CarSheet(Workbook())
+attachment = report.to_bytes()
+```
+
+Call `to_bytes()` once, after adding all sheets. It closes the whole workbook and
+returns its contents as bytes. Any filename or stream passed to `Workbook` is
+replaced by the in-memory output.
+
+
 ## Dev
 
 
